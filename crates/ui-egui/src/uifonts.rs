@@ -23,6 +23,15 @@ fn accepts_face(byte_len: usize, color: bool) -> bool {
     !color && byte_len <= MAX_FACE_BYTES
 }
 
+/// Static Vietnamese UI characters primed once on startup so branded chrome, built-in
+/// Vietnamese theme names, and starter template titles never render as tofu boxes when the
+/// interface font set lacks Vietnamese glyphs.
+pub const STATIC_VIETNAMESE_UI_PROBE: &str = concat!(
+    "ÀÁẢÃẠĂẰẮẲẴẶÂẦẤẨẪẬĐÈÉẺẼẸÊỀẾỂỄỆÌÍỈĨỊÒÓỎÕỌÔỒỐỔỖỘƠỜỚỞỠỢÙÚỦŨỤƯỪỨỬỮỰỲÝỶỸỴ",
+    "àáảãạăằắẳẵặâầấẩẫậđèéẻẽẹêềếểễệìíỉĩịòóỏõọôồốổỗộơờớởỡợùúủũụưừứửữựỳýỷỹỵ",
+    "₫ Pedago Trình chiếu — Pedago Giáo dục — Bài giảng Pedago",
+);
+
 /// Faces borrowed for the interface, and the characters already looked at.
 #[derive(Default)]
 pub struct UiFonts {
@@ -32,6 +41,8 @@ pub struct UiFonts {
     seen: HashSet<char>,
     /// The presentation last looked through: (uid, revision).
     doc: Option<(u64, u64)>,
+    /// Static Vietnamese UI glyphs have already been probed once.
+    static_primed: bool,
     /// Faces were added since the fonts were last installed.
     changed: bool,
 }
@@ -66,6 +77,16 @@ pub fn faces_for_text(
 }
 
 impl UiFonts {
+    /// Prime fallback faces once for static Vietnamese UI chrome (window/title labels, built-in
+    /// Vietnamese theme and starter names).
+    pub fn note_static_ui(&mut self, ctx: &egui::Context) {
+        if self.static_primed {
+            return;
+        }
+        self.static_primed = true;
+        self.note(ctx, STATIC_VIETNAMESE_UI_PROBE);
+    }
+
     /// Look at `text` the interface is about to draw; borrow faces for what it can't draw.
     pub fn note(&mut self, ctx: &egui::Context, text: &str) {
         if !text.chars().any(|c| wanted(c) && !self.seen.contains(&c)) {
@@ -218,5 +239,52 @@ mod tests {
         let t = ui_text(s.doc().unwrap());
         assert!(t.contains("한국어 제목") && t.contains("発表者ノート"), "{t}");
         assert!(t.starts_with(&s.doc().unwrap().title()));
+    }
+
+    #[test]
+    fn note_static_ui_primes_vietnamese_fallback_once_without_panicking() {
+        let step = |ctx: &egui::Context| {
+            let mut out = ctx.run_ui(Default::default(), |_| {});
+            out.textures_delta.clear();
+        };
+        let ctx = egui::Context::default();
+        crate::theme::install_fonts_with(&ctx, &[]);
+        step(&ctx);
+
+        let mut fonts = UiFonts::default();
+        assert!(!fonts.static_primed);
+        fonts.note_static_ui(&ctx);
+        assert!(fonts.static_primed);
+        let applied = fonts.apply(&ctx);
+        step(&ctx);
+
+        let probe = "Pedago Trình chiếu — Pedago Giáo dục — Bài giảng Pedago ₫";
+        let system_covers_vi = probe
+            .chars()
+            .filter(|c| wanted(*c))
+            .all(|c| FontDb::global().fallback_for_filtered(c, u32::MAX, |face| accepts_face(face.data().len(), face.is_color())).is_some());
+        if system_covers_vi {
+            let font_id = egui::FontId::proportional(13.0);
+            assert!(
+                ctx.fonts_mut(|f| f.has_glyphs(&font_id, probe)),
+                "expected Vietnamese UI probe to have glyphs after note_static_ui (applied={applied}, faces={})",
+                fonts.faces.len(),
+            );
+            // When default embedded fonts didn't cover Vietnamese, at least one fallback face was borrowed.
+            let default_ctx = egui::Context::default();
+            crate::theme::install_fonts_with(&default_ctx, &[]);
+            step(&default_ctx);
+            let default_had_all = default_ctx.fonts_mut(|f| f.has_glyphs(&font_id, probe));
+            if !default_had_all {
+                assert!(!fonts.faces.is_empty(), "expected fallback font to be borrowed for Vietnamese UI");
+                assert!(applied, "expected apply() to reinstall fonts after borrowing Vietnamese fallback");
+            }
+        }
+
+        // Calling note_static_ui a second time is an idempotent no-op.
+        let count_before = fonts.faces.len();
+        fonts.note_static_ui(&ctx);
+        assert_eq!(fonts.faces.len(), count_before);
+        assert!(!fonts.apply(&ctx));
     }
 }

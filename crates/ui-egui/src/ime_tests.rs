@@ -173,11 +173,27 @@ fn system_has(s: &str) -> bool {
 
 /// #101: a Korean file name, title, notes and comments, a Japanese slide and a Chinese section are
 /// drawn with glyphs in the interface (title bar, outline, notes pane, comments), not boxes: faces
-/// that draw them are borrowed from the font database. A Latin presentation borrows nothing.
+/// that draw them are borrowed from the font database. A Latin presentation borrows nothing beyond
+/// static Vietnamese UI priming.
 #[test]
 fn cjk_text_in_the_interface_is_drawn_with_real_glyphs() {
     let h = harness(Session::with_new());
-    assert!(h.state().ui_fonts.faces.is_empty(), "nothing to borrow for {:?}", h.state().session.active().unwrap().title());
+    let static_ids: Vec<_> = {
+        let ctx = egui::Context::default();
+        crate::theme::install_fonts_with(&ctx, &[]);
+        let mut out = ctx.run_ui(Default::default(), |_| {});
+        out.textures_delta.clear();
+        let mut f = crate::uifonts::UiFonts::default();
+        f.note_static_ui(&ctx);
+        f.faces.iter().map(|face| face.id()).collect()
+    };
+    let latin_ids: Vec<_> = h.state().ui_fonts.faces.iter().map(|face| face.id()).collect();
+    assert_eq!(
+        latin_ids,
+        static_ids,
+        "nothing beyond static Vietnamese UI priming to borrow for {:?}",
+        h.state().session.active().unwrap().title(),
+    );
 
     let mut s = Session::with_new();
     let korean = "한국어 발표 자료";

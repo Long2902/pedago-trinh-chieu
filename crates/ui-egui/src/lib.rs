@@ -403,7 +403,7 @@ pub const UI_COMMANDS: &[(&str, &str, Option<&str>, &str)] = &[
         Some("Cmd+P"),
         "{layout?, perPage?, slides?, includeHidden?, frame?, paper?: letter|a4|legal|a3, orientation?: portrait|landscape}",
     ),
-    ("app.about", "About DeckCraft", None, "{}"),
+    ("app.about", "About Pedago Trình chiếu", None, "{}"),
     ("app.palette", "Command Palette", Some("Cmd+Shift+P"), "{}"),
     ("app.preferences", "Preferences…", Some("Cmd+,"), "{}"),
     ("app.openDialog", "Open…", None, "{purpose?}"),
@@ -1624,6 +1624,7 @@ impl SlideApp {
     /// Borrow faces for interface text in scripts the interface fonts lack (#101): the open
     /// presentations' names and text, recent files, and what is typed or composed this frame.
     fn note_ui_text(&mut self, ctx: &egui::Context) {
+        self.ui_fonts.note_static_ui(ctx);
         let typed: String = ctx.input(|i| {
             i.events
                 .iter()

@@ -1,4 +1,4 @@
-//! Native desktop auto-updater backed by GitHub Releases (`Long2902/deckcraft`).
+//! Native desktop auto-updater backed by GitHub Releases (`Long2902/pedago-trinh-chieu`).
 //!
 //! Uses zero additional Cargo crates:
 //! - OS-native HTTPS (`curl.exe` + PowerShell env-var fallback on Windows, `/usr/bin/curl` on macOS,
@@ -24,9 +24,9 @@ use std::time::{SystemTime, UNIX_EPOCH};
 use deckcraft_ui_egui::updater::{InstallKind, UpdateEvent, UpdateInfo, UpdaterService};
 use serde_json::Value;
 
-pub const DEFAULT_UPDATE_URL: &str = "https://api.github.com/repos/Long2902/deckcraft/releases/latest";
-pub const ENV_UPDATE_URL: &str = "DUYLONG_UPDATE_URL";
-pub const ENV_DISABLE_AUTO_UPDATE: &str = "DUYLONG_DISABLE_AUTO_UPDATE";
+pub const DEFAULT_UPDATE_URL: &str = "https://api.github.com/repos/Long2902/pedago-trinh-chieu/releases/latest";
+pub const ENV_UPDATE_URL: &str = "PEDAGO_UPDATE_URL";
+pub const ENV_DISABLE_AUTO_UPDATE: &str = "PEDAGO_DISABLE_AUTO_UPDATE";
 
 const MAX_JSON_BYTES: usize = 2 * 1024 * 1024;
 const MAX_SUMS_BYTES: usize = 256 * 1024;
@@ -45,7 +45,7 @@ pub fn service() -> UpdaterService {
 }
 
 fn user_agent() -> String {
-    format!("DuyLong-Powerpoint/{}", env!("CARGO_PKG_VERSION"))
+    format!("PedagoTrinhChieu/{}", env!("CARGO_PKG_VERSION"))
 }
 
 fn endpoint_config() -> (String, bool) {
@@ -95,30 +95,30 @@ fn update_cache_dir() -> PathBuf {
     #[cfg(target_os = "windows")]
     {
         if let Some(base) = std::env::var_os("LOCALAPPDATA").filter(|v| !v.is_empty()) {
-            return PathBuf::from(base).join("DuyLong Powerpoint").join("updates");
+            return PathBuf::from(base).join("Pedago Office").join("Pedago Trinh Chieu").join("updates");
         }
-        std::env::temp_dir().join("duylong-powerpoint-updates")
+        std::env::temp_dir().join("pedago-trinh-chieu-updates")
     }
     #[cfg(target_os = "macos")]
     {
         if let Some(home) = std::env::var_os("HOME").filter(|v| !v.is_empty()) {
-            return PathBuf::from(home).join("Library").join("Caches").join("DeckCraft").join("updates");
+            return PathBuf::from(home).join("Library").join("Caches").join("PedagoTrinhChieu").join("updates");
         }
-        std::env::temp_dir().join("duylong-powerpoint-updates")
+        std::env::temp_dir().join("pedago-trinh-chieu-updates")
     }
     #[cfg(all(unix, not(target_os = "macos")))]
     {
         if let Some(xdg) = std::env::var_os("XDG_CACHE_HOME").filter(|v| !v.is_empty()) {
-            return PathBuf::from(xdg).join("deckcraft").join("updates");
+            return PathBuf::from(xdg).join("pedago-trinh-chieu").join("updates");
         }
         if let Some(home) = std::env::var_os("HOME").filter(|v| !v.is_empty()) {
-            return PathBuf::from(home).join(".cache").join("deckcraft").join("updates");
+            return PathBuf::from(home).join(".cache").join("pedago-trinh-chieu").join("updates");
         }
-        std::env::temp_dir().join("duylong-powerpoint-updates")
+        std::env::temp_dir().join("pedago-trinh-chieu-updates")
     }
     #[cfg(not(any(target_os = "windows", target_os = "macos", unix)))]
     {
-        std::env::temp_dir().join("duylong-powerpoint-updates")
+        std::env::temp_dir().join("pedago-trinh-chieu-updates")
     }
 }
 
@@ -212,7 +212,7 @@ fn is_loopback_host(host: &str, is_ipv6: bool) -> bool {
 ///
 /// In production (`allow_custom_origin == false`), strictly enforces `https://`, forbids userinfo
 /// (`@`), control characters, whitespace, and non-443 ports, and requires a GitHub allowlist host.
-/// When `DUYLONG_UPDATE_URL` overrides the endpoint (`allow_custom_origin == true`), allows any
+/// When `PEDAGO_UPDATE_URL` overrides the endpoint (`allow_custom_origin == true`), allows any
 /// valid `https://` host or loopback `http://` (`127.0.0.1` / `localhost` / `[::1]`) for offline tests.
 pub fn validate_url(url: &str, allow_custom_origin: bool) -> Result<(), String> {
     if url.is_empty() || url.len() > 4096 {
@@ -646,7 +646,7 @@ fn normalize_win_path(p: &Path) -> PathBuf {
 }
 
 pub fn detect_install_kind() -> InstallKind {
-    if let Ok(over) = std::env::var("DUYLONG_INSTALL_KIND") {
+    if let Ok(over) = std::env::var("PEDAGO_INSTALL_KIND") {
         match over.trim().to_ascii_lowercase().as_str() {
             "msi" => return InstallKind::WindowsMsi,
             "portable" | "portable_zip" => return InstallKind::WindowsPortableZip,
@@ -758,7 +758,7 @@ pub fn parse_release_json(
     if latest <= current {
         return Ok(None);
     }
-    let release_url = v.get("html_url").and_then(Value::as_str).unwrap_or("https://github.com/Long2902/deckcraft/releases").to_string();
+    let release_url = v.get("html_url").and_then(Value::as_str).unwrap_or("https://github.com/Long2902/pedago-trinh-chieu/releases").to_string();
     validate_url(&release_url, allow_custom_origin)?;
 
     let notes = v.get("body").and_then(Value::as_str).unwrap_or("").to_string();
@@ -1052,11 +1052,11 @@ fn powershell_download_file(url: &str, dest: &Path, ua: &str, allow_custom_origi
     const SCRIPT: &str = r#"
 $ErrorActionPreference = 'Stop'
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12 -bor 3072
-$current = $env:DUYLONG_DL_URL
-$outFile = $env:DUYLONG_DL_OUT
-$ua = $env:DUYLONG_DL_UA
-$allowCustom = ($env:DUYLONG_ALLOW_CUSTOM_ORIGIN -eq '1')
-$maxBytes = [int64]$env:DUYLONG_DL_MAX_BYTES
+$current = $env:PEDAGO_DL_URL
+$outFile = $env:PEDAGO_DL_OUT
+$ua = $env:PEDAGO_DL_UA
+$allowCustom = ($env:PEDAGO_ALLOW_CUSTOM_ORIGIN -eq '1')
+$maxBytes = [int64]$env:PEDAGO_DL_MAX_BYTES
 $requireHttps = $current.StartsWith('https://', [StringComparison]::OrdinalIgnoreCase)
 $allowedHosts = @(
   'api.github.com',
@@ -1149,11 +1149,11 @@ try {
     let mut cmd = Command::new("powershell.exe");
     configure_hidden(&mut cmd);
     cmd.args(["-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-Command", SCRIPT])
-        .env("DUYLONG_DL_URL", url)
-        .env("DUYLONG_DL_OUT", dest)
-        .env("DUYLONG_DL_UA", ua)
-        .env("DUYLONG_ALLOW_CUSTOM_ORIGIN", if allow_custom_origin { "1" } else { "0" })
-        .env("DUYLONG_DL_MAX_BYTES", max_bytes.unwrap_or(0).to_string());
+        .env("PEDAGO_DL_URL", url)
+        .env("PEDAGO_DL_OUT", dest)
+        .env("PEDAGO_DL_UA", ua)
+        .env("PEDAGO_ALLOW_CUSTOM_ORIGIN", if allow_custom_origin { "1" } else { "0" })
+        .env("PEDAGO_DL_MAX_BYTES", max_bytes.unwrap_or(0).to_string());
     let out = cmd.output().map_err(|e| format!("failed to run powershell.exe: {e}"))?;
     if out.status.success() {
         Ok(())
@@ -1237,7 +1237,7 @@ if ($code -eq 0 -and $RelaunchExe -and (Test-Path -LiteralPath $RelaunchExe)) {
   Start-Process -FilePath $RelaunchExe
 }
 "#;
-    let script = write_temp_script("duylong-msi", "ps1", SCRIPT)?;
+    let script = write_temp_script("pedago-msi", "ps1", SCRIPT)?;
     let exe = std::env::current_exe().unwrap_or_default();
     Command::new("powershell.exe")
         .creation_flags(CREATE_NO_WINDOW | CREATE_NEW_PROCESS_GROUP)
@@ -1293,7 +1293,7 @@ try { Wait-Process -Id $WaitPid -Timeout 30 -ErrorAction SilentlyContinue } catc
 Start-Sleep -Milliseconds 400
 $stageParent = [IO.Path]::GetDirectoryName($ZipPath)
 if (-not $stageParent) { $stageParent = [IO.Path]::GetTempPath() }
-$stage = Join-Path $stageParent ("duylong-portable-stage-" + [Guid]::NewGuid().ToString('N'))
+$stage = Join-Path $stageParent ("pedago-portable-stage-" + [Guid]::NewGuid().ToString('N'))
 [IO.Directory]::CreateDirectory($stage) | Out-Null
 $backedUp = @()
 $created = @()
@@ -1418,7 +1418,7 @@ fn install_windows_portable(zip_path: &Path) -> Result<bool, String> {
     let install_dir = exe.parent().ok_or_else(|| "cannot resolve installation folder".to_string())?;
     let exe_name = exe.file_name().and_then(|n| n.to_str()).unwrap_or("deckcraft.exe");
     validate_portable_exe_name(exe_name)?;
-    let script = write_temp_script("duylong-portable", "ps1", windows_portable_script())?;
+    let script = write_temp_script("pedago-portable", "ps1", windows_portable_script())?;
     Command::new("powershell.exe")
         .creation_flags(CREATE_NO_WINDOW | CREATE_NEW_PROCESS_GROUP)
         .args(["-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-WindowStyle", "Hidden", "-File"])
@@ -1600,12 +1600,12 @@ mod tests {
     #[test]
     fn url_security_allowlist_and_bypass_rejection() {
         assert!(validate_url(DEFAULT_UPDATE_URL, false).is_ok());
-        assert!(validate_url("https://github.com/Long2902/deckcraft/releases/download/v1.0.0/app.msi", false).is_ok());
+        assert!(validate_url("https://github.com/Long2902/pedago-trinh-chieu/releases/download/v1.0.0/app.msi", false).is_ok());
         assert!(validate_url("https://objects.githubusercontent.com/some/path", false).is_ok());
         assert!(validate_url("https://release-assets.githubusercontent.com/some/path", false).is_ok());
 
         // Reject plaintext HTTP, non-GitHub hosts, userinfo @ bypass, bad ports, file://, control chars, IPv6 garbage.
-        assert!(validate_url("http://api.github.com/repos/Long2902/deckcraft/releases/latest", false).is_err());
+        assert!(validate_url("http://api.github.com/repos/Long2902/pedago-trinh-chieu/releases/latest", false).is_err());
         assert!(validate_url("https://evil.example/app.msi", false).is_err());
         assert!(validate_url("https://github.com@evil.example/app.msi", false).is_err());
         assert!(validate_url("https://api.github.com:8443/repos", false).is_err());
@@ -1632,17 +1632,17 @@ mod tests {
 
     #[test]
     fn draft_releases_and_path_traversal_assets_are_ignored() {
-        let json = br#"{"tag_name":"v9.9.9","draft":true,"html_url":"https://github.com/Long2902/deckcraft/releases/tag/v9.9.9","assets":[]}"#;
+        let json = br#"{"tag_name":"v9.9.9","draft":true,"html_url":"https://github.com/Long2902/pedago-trinh-chieu/releases/tag/v9.9.9","assets":[]}"#;
         let res = parse_release_json(json, "0.9.0", InstallKind::WindowsMsi, "x64", false).unwrap();
         assert!(res.is_none());
 
         let traversal = br#"{
             "tag_name": "v9.9.9",
             "draft": false,
-            "html_url": "https://github.com/Long2902/deckcraft/releases/tag/v9.9.9",
+            "html_url": "https://github.com/Long2902/pedago-trinh-chieu/releases/tag/v9.9.9",
             "assets": [
-                {"name": "../evil-windows-x64.msi", "browser_download_url": "https://github.com/Long2902/deckcraft/releases/download/v9.9.9/evil.msi"},
-                {"name": "sub\\evil-windows-x64.msi", "browser_download_url": "https://github.com/Long2902/deckcraft/releases/download/v9.9.9/evil2.msi"}
+                {"name": "../evil-windows-x64.msi", "browser_download_url": "https://github.com/Long2902/pedago-trinh-chieu/releases/download/v9.9.9/evil.msi"},
+                {"name": "sub\\evil-windows-x64.msi", "browser_download_url": "https://github.com/Long2902/pedago-trinh-chieu/releases/download/v9.9.9/evil2.msi"}
             ]
         }"#;
         let info = parse_release_json(traversal, "0.9.0", InstallKind::WindowsMsi, "x64", false).unwrap().unwrap();
@@ -1708,7 +1708,7 @@ mod tests {
 
     #[test]
     fn offline_http_check_download_and_sha256_verification_and_mismatch_cleanup() {
-        let payload = b"synthetic-duylong-installer-payload-v0.9.1".to_vec();
+        let payload = b"synthetic-pedago-installer-payload-v0.9.1".to_vec();
         let mut h = Sha256::new();
         h.update(&payload);
         let good_sha = h.finalize_hex();
@@ -1751,7 +1751,7 @@ mod tests {
         assert!(check_release_from(&latest_url, "0.9.1", InstallKind::WindowsMsi, "x64", true).unwrap().is_none());
 
         // Missing SHA256SUMS.txt MUST be refused.
-        let tmp_dir = std::env::temp_dir().join(format!("duylong-updater-test-{}", std::process::id()));
+        let tmp_dir = std::env::temp_dir().join(format!("pedago-updater-test-{}", std::process::id()));
         let _ = fs::remove_dir_all(&tmp_dir);
         let mut no_sums_info = info.clone();
         no_sums_info.sha256sums_url = None;
@@ -1798,8 +1798,8 @@ mod tests {
     #[test]
     fn windows_portable_script_supports_renamed_executables_and_rollback() {
         assert!(validate_portable_exe_name("deckcraft.exe").is_ok());
-        assert!(validate_portable_exe_name("Duy Long Powerpoint.exe").is_ok());
-        assert!(validate_portable_exe_name("Duy Long Powerpoint [Portable].exe").is_ok());
+        assert!(validate_portable_exe_name("Pedago Trình chiếu.exe").is_ok());
+        assert!(validate_portable_exe_name("Pedago Trình chiếu [Portable].exe").is_ok());
         for bad in [
             "",
             "   ",
@@ -1820,7 +1820,9 @@ mod tests {
         }
 
         let script = windows_portable_script();
+        assert!(script.is_ascii(), "Windows PowerShell portable script must remain 100% pure ASCII");
         assert!(script.contains("$ErrorActionPreference = 'Stop'"));
+        assert!(script.contains("pedago-portable-stage-"));
         assert!(script.contains("[int]$WaitPid"));
         assert!(script.contains("[string]$ZipPath"));
         assert!(script.contains("[string]$InstallDir"));

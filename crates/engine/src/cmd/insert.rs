@@ -658,7 +658,10 @@ fn album_opts(p: &Value) -> Result<AlbumOpts> {
         Some(Value::String(s)) if s.trim().is_empty() => None,
         Some(Value::String(s)) => {
             let name = s.trim();
-            let found = deckcraft_model::theme::builtin_themes().into_iter().find(|t| t.name.eq_ignore_ascii_case(name));
+            let lower = name.to_lowercase();
+            let found = deckcraft_model::theme::builtin_themes()
+                .into_iter()
+                .find(|t| t.name.eq_ignore_ascii_case(name) || t.name.to_lowercase() == lower);
             let Some(t) = found else {
                 return Err(bad("insert.photoAlbum", format!("unknown theme `{name}`")));
             };

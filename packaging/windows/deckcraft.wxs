@@ -12,18 +12,18 @@
 -->
 <Wix xmlns="http://wixtoolset.org/schemas/v4/wxs">
   <Package Codepage="65001"
-      Name="DuyLong Powerpoint"
-      Manufacturer="Đỗ Duy Long"
+      Name="Pedago Trình chiếu"
+      Manufacturer="Pedago Office"
       Version="$(var.Version)"
-      UpgradeCode="6F9C69E7-7825-40D2-BF26-C274DA676425"
+      UpgradeCode="AF4A09C3-D681-414E-8C1A-ACA0BD201FD2"
       Scope="perMachine"
       Compressed="yes"
       Language="1033">
-    <SummaryInformation Codepage="1252" Description="DuyLong Powerpoint presentations and slide shows" Manufacturer="Do Duy Long" />
+    <SummaryInformation Codepage="1252" Description="Pedago Trinh chieu presentations" Manufacturer="Pedago Office" />
     <!-- Same-version upgrades let successive pre-releases of one X.Y.Z replace each other
          (MSI versions are numeric, so 1.2.3-rc.1 and 1.2.3-rc.2 are both 1.2.3). -->
     <MajorUpgrade AllowSameVersionUpgrades="yes"
-        DowngradeErrorMessage="A newer version of DeckCraft is already installed." />
+        DowngradeErrorMessage="A newer version of Pedago Trình chiếu is already installed." />
     <MediaTemplate EmbedCab="yes" CompressionLevel="high" />
 
     <Icon Id="DeckcraftIcon.ico" SourceFile="$(var.IconPath)" />
@@ -31,53 +31,53 @@
     <Property Id="DESKTOPSHORTCUT" Value="1" Secure="yes" />
 
     <StandardDirectory Id="ProgramFiles6432Folder">
-      <Directory Id="INSTALLFOLDER" Name="DuyLong Powerpoint" />
+      <Directory Id="INSTALLFOLDER" Name="Pedago Trình chiếu" />
     </StandardDirectory>
     <StandardDirectory Id="ProgramMenuFolder" />
     <StandardDirectory Id="DesktopFolder" />
 
-    <Feature Id="Main" Title="DuyLong Powerpoint" Level="1">
+    <Feature Id="Main" Title="Pedago Trình chiếu" Level="1">
       <ComponentGroupRef Id="DeckcraftFiles" />
     </Feature>
   </Package>
 
   <Fragment>
     <ComponentGroup Id="DeckcraftFiles" Directory="INSTALLFOLDER">
-      <Component Id="DeckcraftApp" Guid="D87EA444-41A4-4C19-922E-66D1A29461FF">
+      <Component Id="DeckcraftApp" Guid="542D6DF6-886B-477A-8339-69CB38965F7C">
         <File Id="DeckcraftExe" Source="$(var.BinDir)\deckcraft.exe" KeyPath="yes">
-          <Shortcut Id="StartMenuShortcut" Directory="ProgramMenuFolder" Name="DuyLong Powerpoint"
-              Description="DuyLong Powerpoint presentations and slide shows" WorkingDirectory="INSTALLFOLDER" Advertise="yes"
+          <Shortcut Id="StartMenuShortcut" Directory="ProgramMenuFolder" Name="Pedago Trình chiếu"
+              Description="Pedago Trinh chieu presentations" WorkingDirectory="INSTALLFOLDER" Advertise="yes"
               Icon="DeckcraftIcon.ico" IconIndex="0" />
         </File>
 
-        <!-- .deckcraft: DeckCraft's own format. -->
-        <ProgId Id="DeckCraft.Presentation" Description="DuyLong Powerpoint Presentation" Icon="DeckcraftExe" IconIndex="0">
+        <!-- .deckcraft: Pedago Trình chiếu native presentation format. -->
+        <ProgId Id="PedagoTrinhChieu.Presentation" Description="Pedago Trình chiếu Presentation" Icon="DeckcraftExe" IconIndex="0">
           <Extension Id="deckcraft" ContentType="application/x-deckcraft">
             <Verb Id="open" Command="Open" TargetFile="DeckcraftExe" Argument="&quot;%1&quot;" />
           </Extension>
         </ProgId>
 
         <!-- "Open with" for PowerPoint formats, without becoming the default. -->
-        <RegistryValue Root="HKLM" Key="Software\Classes\Applications\deckcraft.exe" Name="FriendlyAppName" Value="DuyLong Powerpoint" Type="string" />
+        <RegistryValue Root="HKLM" Key="Software\Classes\Applications\deckcraft.exe" Name="FriendlyAppName" Value="Pedago Trình chiếu" Type="string" />
         <RegistryValue Root="HKLM" Key="Software\Classes\Applications\deckcraft.exe\shell\open\command" Value="&quot;[#DeckcraftExe]&quot; &quot;%1&quot;" Type="string" />
         <RegistryValue Root="HKLM" Key="Software\Classes\Applications\deckcraft.exe\SupportedTypes" Name=".deckcraft" Value="" Type="string" />
         <RegistryValue Root="HKLM" Key="Software\Classes\Applications\deckcraft.exe\SupportedTypes" Name=".pptx" Value="" Type="string" />
         <RegistryValue Root="HKLM" Key="Software\Classes\Applications\deckcraft.exe\SupportedTypes" Name=".potx" Value="" Type="string" />
         <RegistryValue Root="HKLM" Key="Software\Classes\Applications\deckcraft.exe\SupportedTypes" Name=".ppsx" Value="" Type="string" />
-        <RegistryValue Root="HKLM" Key="Software\Classes\.pptx\OpenWithProgids" Name="DeckCraft.Presentation" Value="" Type="string" />
-        <RegistryValue Root="HKLM" Key="Software\Classes\.potx\OpenWithProgids" Name="DeckCraft.Presentation" Value="" Type="string" />
-        <RegistryValue Root="HKLM" Key="Software\Classes\.ppsx\OpenWithProgids" Name="DeckCraft.Presentation" Value="" Type="string" />
+        <RegistryValue Root="HKLM" Key="Software\Classes\.pptx\OpenWithProgids" Name="PedagoTrinhChieu.Presentation" Value="" Type="string" />
+        <RegistryValue Root="HKLM" Key="Software\Classes\.potx\OpenWithProgids" Name="PedagoTrinhChieu.Presentation" Value="" Type="string" />
+        <RegistryValue Root="HKLM" Key="Software\Classes\.ppsx\OpenWithProgids" Name="PedagoTrinhChieu.Presentation" Value="" Type="string" />
 
         <RegistryValue Root="HKLM" Key="Software\Microsoft\Windows\CurrentVersion\App Paths\deckcraft.exe" Value="[#DeckcraftExe]" Type="string" />
       </Component>
 
-      <Component Id="DeckcraftCli">
+      <Component Id="DeckcraftCli" Guid="DC1DA471-227A-40CA-8937-1B39D609D5C7">
         <File Id="DeckcraftCliExe" Source="$(var.BinDir)\deckcraft-cli.exe" KeyPath="yes" />
       </Component>
-          <Component Id="CraftDesktopShortcutComponent" Directory="DesktopFolder" Condition="DESKTOPSHORTCUT = &quot;1&quot;">
-        <Shortcut Id="CraftDesktopShortcut" Name="DuyLong Powerpoint" Target="[#DeckcraftExe]" WorkingDirectory="INSTALLFOLDER" Icon="DeckcraftIcon.ico" IconIndex="0" />
-        <RegistryValue Root="HKMU" Key="Software\CraftSuite\Deckcraft\Installer" Name="DesktopShortcutComponent" Value="1" Type="integer" KeyPath="yes" />
+      <Component Id="CraftDesktopShortcutComponent" Guid="BCA8EDB9-157C-429D-BDB2-4225886E6F3F" Directory="DesktopFolder" Condition="DESKTOPSHORTCUT = &quot;1&quot;">
+        <Shortcut Id="CraftDesktopShortcut" Name="Pedago Trình chiếu" Target="[#DeckcraftExe]" WorkingDirectory="INSTALLFOLDER" Icon="DeckcraftIcon.ico" IconIndex="0" />
+        <RegistryValue Root="HKMU" Key="Software\PedagoOffice\PedagoTrinhChieu\Installer" Name="DesktopShortcutComponent" Value="1" Type="integer" KeyPath="yes" />
       </Component>
-</ComponentGroup>
+    </ComponentGroup>
   </Fragment>
 </Wix>

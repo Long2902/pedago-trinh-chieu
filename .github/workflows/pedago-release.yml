@@ -1,4 +1,4 @@
-name: DuyLong Powerpoint Release
+name: Pedago Trình chiếu Release
 
 on:
   push:
@@ -16,7 +16,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: duylong-release-${{ github.ref }}
+  group: pedago-release-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
@@ -130,7 +130,7 @@ jobs:
 
       - uses: actions/upload-artifact@v4
         with:
-          name: duylong-powerpoint-windows-x64
+          name: pedago-trinh-chieu-windows-x64
           path: |
             dist/release/*.msi
             dist/release/*.zip
@@ -173,7 +173,7 @@ jobs:
               'release', 'create', $env:RELEASE_TAG,
               '--draft',
               '--target', $env:RELEASE_TARGET_SHA,
-              '--title', "DuyLong Powerpoint $env:RELEASE_TAG",
+              '--title', "Pedago Trình chiếu $env:RELEASE_TAG",
               '--generate-notes'
             )
             if ($env:RELEASE_PRERELEASE -eq 'true') {

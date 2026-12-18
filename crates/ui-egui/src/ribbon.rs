@@ -78,8 +78,8 @@ pub fn title_bar(app: &mut SlideApp, ui: &mut Ui) {
         let title = app
             .session
             .active()
-            .map(|d| format!("{}{} — {}", d.title(), if dirty { " — Edited" } else { "" }, "DuyLong Powerpoint"))
-            .unwrap_or_else(|| "DuyLong Powerpoint".into());
+            .map(|d| format!("{}{} — {}", d.title(), if dirty { " — Edited" } else { "" }, "Pedago Trình chiếu"))
+            .unwrap_or_else(|| "Pedago Trình chiếu".into());
         ui.painter().text(rect.center(), Align2::CENTER_CENTER, title, theme::font(13.0), t.text);
         // Right side.
         let mut right = ui.new_child(

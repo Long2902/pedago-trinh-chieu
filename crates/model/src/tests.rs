@@ -157,15 +157,32 @@ fn builtin_themes_have_distinct_names() {
     names.sort();
     names.dedup();
     assert_eq!(names.len(), t.len());
-    assert!(t.len() >= 9);
+    assert!(t.len() >= 10);
     assert_eq!(t[0].name, "DeckCraft");
     assert_eq!(Theme::default().name, "DeckCraft");
-    let ion = t.last().unwrap();
-    assert_eq!(ion.name, "Ion Boardroom");
+    let ion = t.iter().find(|th| th.name == "Ion Boardroom").unwrap();
     assert_eq!(ion.fonts.major.latin, "Century Gothic");
     assert_eq!(ion.fonts.minor.latin, "Century Gothic");
     let got: Vec<String> = ion.colors.colors.iter().map(|c| c.hex().to_ascii_uppercase()).collect();
     assert_eq!(got, ["000000", "FFFFFF", "343038", "E7E6E6", "B01513", "EA6312", "E6B729", "6AAC90", "54849A", "9E5E9B", "58C1BA", "9A9A9A"]);
+
+    let pedago = t.last().unwrap();
+    assert_eq!(pedago.name, "Pedago Giáo dục");
+    assert_eq!(pedago.fonts.major.latin, "Segoe UI");
+    assert_eq!(pedago.fonts.minor.latin, "Segoe UI");
+    let pedago_colors: Vec<String> = pedago.colors.colors.iter().map(|c| c.hex().to_ascii_uppercase()).collect();
+    assert_eq!(
+        pedago_colors,
+        ["111827", "FFFFFF", "1B3A6B", "F1F5F9", "1F4E8C", "B45309", "0F766E", "2563EB", "B91C1C", "6D28D9", "1D4ED8", "5B21B6"]
+    );
+
+    let fonts = theme::builtin_font_schemes();
+    let edu_font = fonts.iter().find(|f| f.name == "Pedago Giáo dục").unwrap();
+    assert_eq!(edu_font.major.latin, "Segoe UI");
+    assert_eq!(edu_font.minor.latin, "Segoe UI");
+    let acad_font = fonts.iter().find(|f| f.name == "Pedago Học thuật").unwrap();
+    assert_eq!(acad_font.major.latin, "Times New Roman");
+    assert_eq!(acad_font.minor.latin, "Times New Roman");
 }
 
 #[test]

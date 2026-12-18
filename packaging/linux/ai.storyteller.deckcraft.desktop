@@ -1,8 +1,8 @@
 [Desktop Entry]
 Type=Application
-Name=DuyLong Powerpoint
+Name=Pedago Trình chiếu
 GenericName=Presentation
-Comment=Thiết kế Slide
+Comment=Thiết kế bài giảng & trình chiếu — Pedago Office
 Exec=deckcraft %F
 TryExec=deckcraft
 Icon=ai.storyteller.deckcraft

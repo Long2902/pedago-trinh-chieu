@@ -5,8 +5,8 @@
   <id>ai.storyteller.deckcraft</id>
   <metadata_license>CC0-1.0</metadata_license>
   <project_license>MIT OR Apache-2.0</project_license>
-  <name>DuyLong Powerpoint</name>
-  <summary>Create and present slide decks</summary>
+  <name>Pedago Trình chiếu</name>
+  <summary>Thiết kế bài giảng &amp; trình chiếu — Pedago Office</summary>
   <developer id="ai.storyteller">
     <name>Learning Machines LLC</name>
   </developer>

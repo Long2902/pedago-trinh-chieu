@@ -260,6 +260,15 @@ pub fn builtin_themes() -> Vec<Theme> {
             "Century Gothic",
             "Century Gothic",
         ),
+        t(
+            "Pedago Giáo dục",
+            scheme(
+                "Pedago Giáo dục",
+                ["111827", "FFFFFF", "1B3A6B", "F1F5F9", "1F4E8C", "B45309", "0F766E", "2563EB", "B91C1C", "6D28D9", "1D4ED8", "5B21B6"],
+            ),
+            "Segoe UI",
+            "Segoe UI",
+        ),
     ]
 }
 
@@ -300,6 +309,8 @@ pub fn builtin_font_schemes() -> Vec<FontScheme> {
         f("Neutral", "Roboto", "Roboto"),
         f("Office Compatible", "Carlito", "Carlito"),
         f("Times / Arial", "Liberation Serif", "Liberation Sans"),
+        f("Pedago Giáo dục", "Segoe UI", "Segoe UI"),
+        f("Pedago Học thuật", "Times New Roman", "Times New Roman"),
     ]
 }
 

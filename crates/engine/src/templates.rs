@@ -165,6 +165,38 @@ const STARTERS: &[Starter] = &[
             seed("title", "Walk home", &["Count the lamps you can see from your pillow"], ""),
         ],
     },
+    Starter {
+        name: "Bài giảng Pedago",
+        summary: "Mẫu bài giảng 5 bước chuẩn sư phạm: mục tiêu, khám phá, so sánh và luyện tập",
+        theme: "Pedago Giáo dục",
+        slides: &[
+            seed(
+                "title",
+                "Bài giảng mẫu Pedago",
+                &["Môn học · Khối lớp · Giáo viên thực hiện"],
+                "Giới thiệu chủ đề bài học, mục tiêu cần đạt và gợi mở tình huống đầu giờ.",
+            ),
+            seed(
+                "titleAndContent",
+                "Mục tiêu bài học",
+                &[
+                    "Kiến thức\n\tTrình bày được khái niệm trọng tâm và quy luật cốt lõi của bài học\nNăng lực\n\tPhân tích ví dụ minh họa và vận dụng giải quyết tình huống thực tiễn\nPhẩm chất\n\tChủ động tìm tòi, hợp tác tích cực và trung thực trong thảo luận nhóm",
+                ],
+                "",
+            ),
+            seed("sectionHeader", "Khám phá kiến thức trọng tâm", &["Đi từ trực quan đến khái quát hóa"], ""),
+            seed(
+                "twoContent",
+                "So sánh & Ví dụ minh họa",
+                &[
+                    "Khái niệm cốt lõi\n\tĐịnh nghĩa ngắn gọn, dễ ghi nhớ\n\tĐiều kiện áp dụng và lưu ý quan trọng",
+                    "Ứng dụng thực tiễn\n\tVí dụ gần gũi trong học tập và đời sống\n\tCâu hỏi gợi mở kiểm tra mức độ hiểu bài",
+                ],
+                "",
+            ),
+            seed("title", "Luyện tập & Thảo luận", &["Tóm tắt 3 ý chính và giao nhiệm vụ về nhà"], ""),
+        ],
+    },
 ];
 
 /// The starter gallery, in the order File › New shows it.
@@ -184,7 +216,8 @@ pub fn matching(query: &str) -> Vec<&'static Starter> {
 
 pub fn find(name: &str) -> Option<&'static Starter> {
     let name = name.trim();
-    starters().iter().find(|t| t.name.eq_ignore_ascii_case(name))
+    let lower = name.to_lowercase();
+    starters().iter().find(|t| t.name.eq_ignore_ascii_case(name) || t.name.to_lowercase() == lower)
 }
 
 fn text_with_levels(text: &str) -> TextBody {
@@ -207,9 +240,10 @@ pub fn build(name: &str, size: Size) -> Result<Presentation> {
         let names = starters().iter().map(|t| t.name).collect::<Vec<_>>().join(", ");
         bad("file.new", format!("no template `{name}`; use {names}"))
     })?;
+    let theme_lower = starter.theme.to_lowercase();
     let theme = deckcraft_model::theme::builtin_themes()
         .into_iter()
-        .find(|t| t.name.eq_ignore_ascii_case(starter.theme))
+        .find(|t| t.name.eq_ignore_ascii_case(starter.theme) || t.name.to_lowercase() == theme_lower)
         .ok_or_else(|| bad("file.new", format!("template `{}` names a missing theme `{}`", starter.name, starter.theme)))?;
     let mut doc = defaults::blank_presentation(size, theme, false);
     for seed in starter.slides {
@@ -333,5 +367,55 @@ mod tests {
             assert_eq!(after.title(), before.title());
         }
         assert!(back.slides[3].shapes.iter().any(|sh| sh.text.as_ref().is_some_and(|t| t.text().contains("bedroom"))));
+    }
+
+    #[test]
+    fn pedago_starter_and_theme_round_trip_with_all_12_theme_colors() {
+        use std::io::{Cursor, Read as _};
+
+        let pedago_theme = deckcraft_model::theme::builtin_themes()
+            .into_iter()
+            .find(|t| t.name == "Pedago Giáo dục")
+            .expect("Pedago Giáo dục theme must be built in");
+        let expected_colors =
+            ["111827", "FFFFFF", "1B3A6B", "F1F5F9", "1F4E8C", "B45309", "0F766E", "2563EB", "B91C1C", "6D28D9", "1D4ED8", "5B21B6"];
+        let actual_colors: Vec<String> = pedago_theme.colors.colors.iter().map(|c| c.hex().to_ascii_uppercase()).collect();
+        assert_eq!(actual_colors, expected_colors);
+        assert_eq!(pedago_theme.fonts.major.latin, "Segoe UI");
+        assert_eq!(pedago_theme.fonts.minor.latin, "Segoe UI");
+
+        let doc = build("Bài giảng Pedago", defaults::WIDE).expect("build Bài giảng Pedago");
+        assert_eq!(doc.masters[0].theme.name, "Pedago Giáo dục");
+        assert_eq!(doc.slides.len(), 5);
+        assert_eq!(doc.slides[0].title(), "Bài giảng mẫu Pedago");
+        assert!(!doc.slides[0].notes_text().is_empty());
+        assert_eq!(doc.slides[1].title(), "Mục tiêu bài học");
+        let (goals, level) = body(&doc, 1, 0);
+        assert!(goals.contains("Kiến thức") && goals.contains("Năng lực") && goals.contains("Phẩm chất"), "{goals}");
+        assert_eq!(level, 1);
+        assert_eq!(doc.slides[2].title(), "Khám phá kiến thức trọng tâm");
+        assert_eq!(doc.slides[3].title(), "So sánh & Ví dụ minh họa");
+        let (col1, _) = body(&doc, 3, 0);
+        let (col2, _) = body(&doc, 3, 1);
+        assert!(col1.contains("Khái niệm cốt lõi"), "{col1}");
+        assert!(col2.contains("Ứng dụng thực tiễn"), "{col2}");
+        assert_eq!(doc.slides[4].title(), "Luyện tập & Thảo luận");
+
+        let bytes = deckcraft_pptx::export(&doc).expect("export Bài giảng Pedago to pptx");
+        let mut archive = zip::ZipArchive::new(Cursor::new(&bytes)).expect("valid pptx zip");
+        let mut theme_xml = String::new();
+        archive.by_name("ppt/theme/theme1.xml").expect("ppt/theme/theme1.xml present").read_to_string(&mut theme_xml).unwrap();
+        let theme_xml_upper = theme_xml.to_ascii_uppercase();
+        for hex in expected_colors {
+            assert!(theme_xml_upper.contains(&format!("VAL=\"{hex}\"")), "ppt/theme/theme1.xml missing color {hex}: {theme_xml}");
+        }
+
+        let back = deckcraft_pptx::import(&bytes).expect("re-import Bài giảng Pedago pptx");
+        assert_eq!(back.slides.len(), 5);
+        for (before, after) in doc.slides.iter().zip(back.slides.iter()) {
+            assert_eq!(after.title(), before.title());
+        }
+        let reimported_colors: Vec<String> = back.masters[0].theme.colors.colors.iter().map(|c| c.hex().to_ascii_uppercase()).collect();
+        assert_eq!(reimported_colors, expected_colors);
     }
 }

@@ -1,4 +1,4 @@
-> **Independent modified build:** deckcraft has been customized. Not an official ArtCraft release, and not endorsed by ArtCraft. The original upstream project remains attributed below.
+> **Independent modified build — Pedago Trình chiếu (Pedago Office):** This repository builds **Pedago Trình chiếu**, an independent educational presentation fork based on upstream DeckCraft (with built-in `Pedago Giáo dục` theme, `Bài giảng Pedago` starter template, Vietnamese UI fallback priming, and side-by-side Windows/macOS/Linux packaging). Not an official ArtCraft release, and not endorsed by ArtCraft. The original upstream project remains attributed below.
 
 <p align="center">
   <a href="https://getartcraft.com/">

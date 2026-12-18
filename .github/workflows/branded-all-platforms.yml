@@ -1,6 +1,6 @@
 # Build all publisher-equivalent formats from a branded fork.
 # Trigger ONLY by deliberately pushing a build-all/* branch.
-name: Long2902 | Build ALL platform formats
+name: Pedago Office | Build ALL platform formats
 on:
   push:
     branches: ["build-all/**"]
@@ -15,7 +15,7 @@ jobs:
     uses: storytold/craft-common-actions/.github/workflows/release.yml@main
     with:
       app-name: deckcraft
-      app-title: "DuyLong Powerpoint"
+      app-title: "Pedago Trình chiếu"
       craft-fonts-ref: "43913056ce82a3fdad0ef69f6b88d1dc922a8104"
       has-web: true
       has-freebsd: true

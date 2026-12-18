@@ -131,8 +131,11 @@ pub fn specs() -> Vec<CommandSpec> {
 
 fn theme(s: &mut Session, p: &Value) -> Result<Value> {
     let name = str_param(p, "name").ok_or_else(|| bad("design.theme", "missing `name`"))?;
-    let t =
-        builtin_themes().into_iter().find(|t| t.name.eq_ignore_ascii_case(name)).ok_or_else(|| bad("design.theme", format!("no theme `{name}`")))?;
+    let lower = name.to_lowercase();
+    let t = builtin_themes()
+        .into_iter()
+        .find(|t| t.name.eq_ignore_ascii_case(name) || t.name.to_lowercase() == lower)
+        .ok_or_else(|| bad("design.theme", format!("no theme `{name}`")))?;
     s.edit(|doc, sel| {
         let mi = master_index(doc, sel);
         let m = doc.masters.get_mut(mi).ok_or_else(|| bad("design.theme", "no master"))?;
@@ -350,7 +353,8 @@ fn next_scheme(
 ) -> Result<deckcraft_color::ColorScheme> {
     let mut next = current.clone();
     if let Some(name) = given {
-        if let Some(builtin) = builtin_color_schemes().into_iter().find(|c| c.name.eq_ignore_ascii_case(name)) {
+        let lower = name.to_lowercase();
+        if let Some(builtin) = builtin_color_schemes().into_iter().find(|c| c.name.eq_ignore_ascii_case(name) || c.name.to_lowercase() == lower) {
             next = builtin;
         } else if slots.is_none() {
             return Err(bad("design.colors", format!("no colour scheme `{name}`")));
@@ -437,7 +441,10 @@ fn next_font_scheme(
 ) -> Result<deckcraft_model::theme::FontScheme> {
     let mut next = current.clone();
     if let Some(name) = given {
-        let replaced = if let Some(builtin) = builtin_font_schemes().into_iter().find(|f| f.name.eq_ignore_ascii_case(name)) {
+        let lower = name.to_lowercase();
+        let replaced = if let Some(builtin) =
+            builtin_font_schemes().into_iter().find(|f| f.name.eq_ignore_ascii_case(name) || f.name.to_lowercase() == lower)
+        {
             next = builtin;
             true
         } else {

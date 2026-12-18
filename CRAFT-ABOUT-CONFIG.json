@@ -1,5 +1,5 @@
 {
-  "summary": "",
+  "summary": "Thiết kế bài giảng & trình chiếu — Pedago Office",
   "minimal_about": false,
   "show_contributors": false,
   "show_models": false,
@@ -9,8 +9,8 @@
       "url": ""
     },
     "github": {
-      "label": "",
-      "url": ""
+      "label": "Pedago Trình chiếu Releases",
+      "url": "https://github.com/Long2902/pedago-trinh-chieu"
     },
     "community": {
       "label": "",

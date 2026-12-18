@@ -260,9 +260,9 @@ impl UpdateUi {
         match (svc.apply)(info, local_path, expected_sha256) {
             Ok(should_exit) => {
                 let message = if should_exit {
-                    format!("Installing DuyLong Powerpoint v{ver}…")
+                    format!("Installing Pedago Trình chiếu v{ver}…")
                 } else {
-                    format!("Opened DuyLong Powerpoint v{ver} installer.")
+                    format!("Opened Pedago Trình chiếu v{ver} installer.")
                 };
                 self.status = UpdateStatus::Installing { message };
                 should_exit
@@ -350,7 +350,7 @@ fn trigger_update_action(app: &mut SlideApp, ctx: &egui::Context, action: Banner
     }
 }
 
-/// Top notification banner (`Panel::top("duylong_update_banner")`).
+/// Top notification banner (`Panel::top("pedago_update_banner")`).
 /// Never drawn during Slide Show or when `Services::updater` is `None`.
 pub fn banner(app: &mut SlideApp, ui: &mut Ui) {
     if app.show.is_some() || app.services.updater.is_none() || !app.update_ui.wants_banner() {
@@ -360,13 +360,13 @@ pub fn banner(app: &mut SlideApp, ui: &mut Ui) {
     let t = Tokens::get(&ctx);
     let status = app.update_ui.status.clone();
     let mut action = BannerAction::None;
-    egui::Panel::top("duylong_update_banner")
+    egui::Panel::top("pedago_update_banner")
         .frame(egui::Frame::NONE.fill(t.card).stroke(Stroke::new(1.0, t.card_border)).inner_margin(Margin { left: 12, right: 12, top: 6, bottom: 6 }))
         .show(ui, |ui| {
             ui.horizontal_wrapped(|ui| match &status {
                 UpdateStatus::Available(info) => {
                     ui.label(
-                        RichText::new(format!("DuyLong Powerpoint v{} is available (current: v{}).", info.latest_version, info.current_version))
+                        RichText::new(format!("Pedago Trình chiếu v{} is available (current: v{}).", info.latest_version, info.current_version))
                             .font(theme::bold(12.5))
                             .color(t.text),
                     );
@@ -538,12 +538,12 @@ mod tests {
             current_version: "0.9.0".into(),
             latest_version: "0.9.1".into(),
             tag_name: "v0.9.1".into(),
-            release_url: "https://github.com/Long2902/deckcraft/releases/tag/v0.9.1".into(),
+            release_url: "https://github.com/Long2902/pedago-trinh-chieu/releases/tag/v0.9.1".into(),
             notes: "Fixes".into(),
             asset_name: Some("deckcraft-0.9.1-windows-x64.msi".into()),
-            asset_url: Some("https://github.com/Long2902/deckcraft/releases/download/v0.9.1/deckcraft-0.9.1-windows-x64.msi".into()),
+            asset_url: Some("https://github.com/Long2902/pedago-trinh-chieu/releases/download/v0.9.1/deckcraft-0.9.1-windows-x64.msi".into()),
             asset_size: Some(1024),
-            sha256sums_url: Some("https://github.com/Long2902/deckcraft/releases/download/v0.9.1/SHA256SUMS.txt".into()),
+            sha256sums_url: Some("https://github.com/Long2902/pedago-trinh-chieu/releases/download/v0.9.1/SHA256SUMS.txt".into()),
             install_kind: kind,
         }
     }
