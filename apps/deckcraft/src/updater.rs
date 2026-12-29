@@ -144,8 +144,7 @@ const ALLOWED_GITHUB_HOSTS: &[&str] = &[
     "github.com",
     "objects.githubusercontent.com",
     "release-assets.githubusercontent.com",
-    "uploads.github.com",
-    "codeload.github.com",
+    "github-releases.githubusercontent.com",
 ];
 
 fn is_valid_hostname_chars(host: &str) -> bool {
@@ -158,10 +157,7 @@ fn is_valid_hostname_chars(host: &str) -> bool {
 
 fn is_allowed_github_host(host: &str) -> bool {
     let lower = host.to_ascii_lowercase();
-    if ALLOWED_GITHUB_HOSTS.contains(&lower.as_str()) {
-        return true;
-    }
-    lower.ends_with(".githubusercontent.com") && is_valid_hostname_chars(&lower)
+    ALLOWED_GITHUB_HOSTS.contains(&lower.as_str())
 }
 
 fn parse_port(raw: &str) -> Result<u16, String> {
@@ -1063,8 +1059,7 @@ $allowedHosts = @(
   'github.com',
   'objects.githubusercontent.com',
   'release-assets.githubusercontent.com',
-  'uploads.github.com',
-  'codeload.github.com'
+  'github-releases.githubusercontent.com'
 )
 function Test-RedirectUri([Uri]$u) {
   if (-not [string]::IsNullOrEmpty($u.UserInfo)) {
@@ -1080,7 +1075,7 @@ function Test-RedirectUri([Uri]$u) {
     if ($u.Scheme -ne 'https') { throw "Refused non-HTTPS URL ($($u.Scheme))" }
     if (-not $u.IsDefaultPort -and $u.Port -ne 443) { throw "Refused disallowed port $($u.Port)" }
     $h = $u.Host.ToLowerInvariant()
-    if (-not ($allowedHosts -contains $h -or $h.EndsWith('.githubusercontent.com'))) {
+    if (-not ($allowedHosts -contains $h)) {
       throw "Refused redirect to untrusted host $h"
     }
   } elseif ($u.Scheme -eq 'http' -and -not $u.IsLoopback) {
@@ -1233,8 +1228,14 @@ try { Wait-Process -Id $WaitPid -Timeout 30 -ErrorAction SilentlyContinue } catc
 $quotedMsi = '"' + $MsiPath + '"'
 $p = Start-Process -FilePath 'msiexec.exe' -ArgumentList @('/i', $quotedMsi, '/passive', '/norestart') -Wait -PassThru
 $code = $p.ExitCode
-if ($code -eq 0 -and $RelaunchExe -and (Test-Path -LiteralPath $RelaunchExe)) {
+if (($code -eq 0 -or $code -eq 3010) -and $RelaunchExe -and (Test-Path -LiteralPath $RelaunchExe)) {
   Start-Process -FilePath $RelaunchExe
+}
+if ($MsiPath -and (Test-Path -LiteralPath $MsiPath)) {
+  Remove-Item -LiteralPath $MsiPath -Force -ErrorAction SilentlyContinue
+}
+if ($PSCommandPath -and (Test-Path -LiteralPath $PSCommandPath)) {
+  Remove-Item -LiteralPath $PSCommandPath -Force -ErrorAction SilentlyContinue
 }
 "#;
     let script = write_temp_script("pedago-msi", "ps1", SCRIPT)?;

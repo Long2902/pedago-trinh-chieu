@@ -83,6 +83,7 @@ jobs:
           }
 
           $ver = $tag -replace '^v', ''
+          $tag = "v$ver"
           if ($ver -ne $cargoVer) {
             throw "Release tag version '$ver' does not match [workspace.package] version '$cargoVer' in Cargo.toml (would cause an infinite self-update loop)"
           }
